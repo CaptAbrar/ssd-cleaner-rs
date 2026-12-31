@@ -17,6 +17,21 @@ pub enum CategoryId {
     DevServerAndTemp,
 }
 
+impl CategoryId {
+    pub fn slug(&self) -> &'static str {
+        match self {
+            CategoryId::GdriveTempFiles => "gdrive-tmp",
+            CategoryId::AntigravityBrain => "antigravity-brain",
+            CategoryId::AntigravitySqliteVacuum => "sqlite-vacuum",
+            CategoryId::PackageManagerCaches => "package-caches",
+            CategoryId::AppUpdaters => "app-updaters",
+            CategoryId::GradleCaches => "gradle-caches",
+            CategoryId::BraveBrowserCaches => "brave-caches",
+            CategoryId::DevServerAndTemp => "dev-temp",
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct CategoryState {
     pub id: CategoryId,
