@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod categories;
+mod cli;
 mod safety;
 
 use categories::{clean_category, default_categories, scan_category, CategoryId, CategoryState};
@@ -460,6 +461,35 @@ impl eframe::App for SsdCleanerApp {
 }
 
 fn main() -> eframe::Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !args.is_empty() {
+        match cli::parse_cli_args(&args) {
+            Ok(opts) if opts.help => {
+                print!("{}", cli::help_text());
+                return Ok(());
+            }
+            Ok(opts) if opts.version => {
+                println!("{}", cli::APP_VERSION);
+                return Ok(());
+            }
+            Ok(opts) if opts.is_headless() => {
+                let brave_running = is_brave_running();
+                let report = cli::run_headless_dry_run(&opts, brave_running);
+                if opts.json {
+                    print!("{}", cli::format_report_json(&report));
+                } else {
+                    print!("{}", cli::format_report_text(&report));
+                }
+                return Ok(());
+            }
+            Ok(_) => {}
+            Err(err) => {
+                eprintln!("Error: {err}");
+                std::process::exit(2);
+            }
+        }
+    }
+
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([960.0, 700.0])

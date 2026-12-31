@@ -45,6 +45,20 @@ cargo build --release
 
 The release binary is produced at `target\release\ssd-cleaner-rs.exe` (`opt-level = "z"`, `lto = true`, `strip = true`).
 
+### Headless CLI (No GUI)
+
+Audit reclaimable SSD space directly from PowerShell or CI scripts without launching `eframe`:
+
+```powershell
+# Human-readable dry-run report (zero deletions)
+.\target\release\ssd-cleaner-rs.exe --dry-run --retention-days 7
+
+# Structured JSON output for CI or scripting (implies --dry-run)
+.\target\release\ssd-cleaner-rs.exe --dry-run --json --category package-caches --category sqlite-vacuum
+```
+
+Available category slugs: `gdrive-tmp`, `antigravity-brain`, `sqlite-vacuum`, `package-caches`, `app-updaters`, `gradle-caches`, `brave-caches`, `dev-temp`.
+
 ## Contributing & Security
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
